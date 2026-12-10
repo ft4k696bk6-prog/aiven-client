@@ -246,3 +246,16 @@ def test_yield_table() -> None:
         "myuser    regular",
         "    access_control.valkey_acl_keys = key1, key2",
     ]
+
+
+def test_yield_table_headers_without_rows() -> None:
+    assert list(yield_table([], table_layout=["name", "status"])) == ["NAME  STATUS", "====  ======"]
+
+
+@pytest.mark.parametrize("header", [True, False])
+def test_yield_table_missing_column(header: bool) -> None:
+    rows = [{"name": "example", "status": "RUNNING"}, {"name": "longer-name", "status": "STOPPED"}]
+    expected = ["example                 RUNNING", "longer-name             STOPPED"]
+    if header:
+        expected[:0] = ["NAME         QUALIFIER  STATUS ", "===========  =========  ======="]
+    assert list(yield_table(rows, table_layout=["name", "qualifier", "status"], header=header)) == expected
