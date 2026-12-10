@@ -163,6 +163,9 @@ def yield_table(  # noqa
         table_layout = [cast(list[str], table_layout)]
 
     horizontal_fields: Collection[str] = next(iter(table_layout), [])
+    # Keep explicit columns printable even if no row supplies a value.
+    for field in horizontal_fields:
+        widths.setdefault(field, len(field))
     if header:
         yield "  ".join(f.upper().ljust(widths[f]) for f in horizontal_fields)
         yield "  ".join("=" * widths[f] for f in horizontal_fields)
